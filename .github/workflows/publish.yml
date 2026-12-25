@@ -1,0 +1,43 @@
+name: Publish research projects
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 2 * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish.yml']
+permissions:
+  contents: write
+concurrency:
+  group: publish-research
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'Intelligent-Interaction/Intelligent-Interaction' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - name: Sync published pages and pinned code from the organization catalog
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 --no-recurse-submodules https://github.com/Intelligent-Interaction/.github.git refs/heads/main
+          source=$(git rev-parse FETCH_HEAD)
+          git show "$source:README.md" | grep -F 'github.com/Intelligent-Interaction/Intelligent-Interaction.git' >/dev/null
+          # Read only published Markdown, branding and Git links. No source scripts are executed.
+          git ls-tree -r "$source" | awk -F '\t' '
+            $1 ~ /^100644 blob / && $2 ~ /^(README[.]md|assets\/dynamics[.]svg|[.]gitmodules)$/ { print; next }
+            $2 ~ /^(profile|scripts|assets)\// { next }
+            $1 ~ /^100644 blob / && $2 ~ /^(Other\/)?[A-Za-z0-9][A-Za-z0-9_.-]*\/README[.]md$/ { print; next }
+            $1 ~ /^160000 commit / && $2 ~ /^(Other\/)?[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9_-]+$/ { print }
+          ' | git update-index --index-info
+          git diff --cached --check
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Sync research projects from Intelligent-Interaction/.github@${source:0:10}"
+            git push origin HEAD:main
+          fi
