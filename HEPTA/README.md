@@ -11,7 +11,7 @@ HEPTA follows a household over seven days. In Week 01, a family prepares for Chr
 
 | Folder | Contents | Source | Revision |
 |:--|:--|:--|:--|
-| [`website/`](./website/) | Explore the seven-day scenario and the project website. | [HEPTA](https://github.com/Intelligent-Interaction/HEPTA) | [`7700ef1`](https://github.com/Intelligent-Interaction/HEPTA/tree/7700ef10e023c61a6919f1404be3b6b4015c4572) |
+| [`website/`](./website/) | Explore the seven-day scenario and the project website. | [HEPTA](https://github.com/Intelligent-Interaction/HEPTA) | [`138a44d`](https://github.com/Intelligent-Interaction/HEPTA/tree/138a44d3fc8af2af97c57da254b5b157c1fbdca6) |
 
 ## Getting started
 
